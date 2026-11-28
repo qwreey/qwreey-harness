@@ -109,6 +109,14 @@ class Lib(unittest.TestCase):
 
         self.assertTrue(injected.endswith("\n## Main\n- main line\n- open <!-- never closed\n</plugin>"), injected)
 
+    def test_plugin_root_mark_becomes_the_plugin_path(self):
+        """글 안의 ${CLAUDE_PLUGIN_ROOT} 는 플러그인 루트 경로로 실린다."""
+        (self.plug / "context" / "ambient.md").write_text("see ${CLAUDE_PLUGIN_ROOT}/README.md\n", encoding="utf-8")
+
+        injected = self.ctx("SessionStart", {"source": "startup"})
+
+        self.assertIn("see %s/README.md" % self.plug, injected)
+
     def test_subagent_text(self):
         self.assertIn("## Main", self.ctx("SubagentStart", {"agent_type": "Explore", "agent_id": "a1"}), "subagent.md 가 없으면 메인 글")
         (self.plug / "context" / "subagent.md").write_text(SUB, encoding="utf-8")

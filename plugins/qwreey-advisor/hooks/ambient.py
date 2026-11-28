@@ -10,7 +10,7 @@ python3 -I tools/sync-copies.py --apply 로 옮긴다. 플러그인마다 다른
                 (옆의 harness_env.py 사본; userConfig 에 소문자 키를 boolean 으로 두면 대화상자에서 끈다). 없으면 스위치 없음.
     epoch       compact 회차 이름공간(compact_epoch.py). 기본은 plugin. UserPromptSubmit 보충만 쓴다.
 - context/ambient.md: 메인 세션 글. context/subagent.md: 서브에이전트 글(없으면 ambient.md). 파일이 비면 블록이 없다.
-  글 안의 HTML 주석(<!-- ... -->)은 사람용 메모라 싣지 않는다.
+  글 안의 HTML 주석(<!-- ... -->)은 사람용 메모라 싣지 않는다. 글 안의 ${CLAUDE_PLUGIN_ROOT} 는 플러그인 루트 경로로 바뀐다.
 
 이벤트(hooks.json 에 등록하고 events 에도 넣어야 돈다):
 - SessionStart: 메인 세션에 startup, resume, clear, compact 마다(hooks.json 의 matcher).
@@ -36,6 +36,8 @@ sys.path.insert(0, HERE)  # python3 -I 는 스크립트 디렉터리를 path 에
 CONTEXT = os.path.join(os.path.dirname(HERE), "context")
 EVENTS = ("SessionStart", "SubagentStart", "UserPromptSubmit", "PreCompact")
 SKIP_AGENTS = {"fork"}
+# 글이 플러그인 안의 파일을 가리킬 때 쓰는 자리(훅 명령의 같은 이름 변수처럼 플러그인 루트로 바뀐다)
+ROOT_MARK = "${CLAUDE_PLUGIN_ROOT}"
 # 글 파일의 메모: 사람이 남기는 줄이라 모델에게 싣지 않는다
 NOTE_LINES = re.compile(r"^[ \t]*<!--(?:(?!-->).)*-->[ \t]*\n", re.M | re.S)
 NOTE_INLINE = re.compile(r"[ \t]*<!--(?:(?!-->).)*-->", re.S)
@@ -68,7 +70,7 @@ def strip_notes(text):
 def read_text(name, context=CONTEXT):
     try:
         with open(os.path.join(context, name), encoding="utf-8") as f:
-            return strip_notes(f.read())
+            return strip_notes(f.read()).replace(ROOT_MARK, os.path.dirname(HERE))
     except OSError:
         return ""
 
