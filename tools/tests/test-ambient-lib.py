@@ -117,6 +117,17 @@ class Lib(unittest.TestCase):
 
         self.assertIn("see %s/README.md" % self.plug, injected)
 
+    def test_remind_text_follows_once_the_block_is_in(self):
+        """글이 이미 실린 세션의 UserPromptSubmit 은 remind.md 한 줄만 내고, remind.md 가 없으면 아무것도 내지 않는다."""
+        self.write_config({"plugin": "demo", "events": ["SessionStart", "UserPromptSubmit"]})
+        self.ctx("SessionStart", {"source": "startup"})
+        self.assertIsNone(self.ctx("UserPromptSubmit", {"prompt": "hi"}), "remind.md 없음")
+        (self.plug / "context" / "remind.md").write_text("recall the block above\n", encoding="utf-8")
+
+        reminded = self.ctx("UserPromptSubmit", {"prompt": "hi"})
+
+        self.assertTrue(reminded.endswith(">\nrecall the block above\n</plugin>") and "## Main" not in reminded, reminded)
+
     def test_subagent_text(self):
         self.assertIn("## Main", self.ctx("SubagentStart", {"agent_type": "Explore", "agent_id": "a1"}), "subagent.md 가 없으면 메인 글")
         (self.plug / "context" / "subagent.md").write_text(SUB, encoding="utf-8")

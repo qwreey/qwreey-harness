@@ -9,5 +9,7 @@ One ambient block (`context/ambient.md`) on how the main session talks to the us
 - `hooks/ambient.py`, `hooks/compact_epoch.py` and `hooks/harness_nonce.py` are byte copies of the repo's `lib/`; `hooks/harness_env.py` is a byte copy of `home/.claude/lib/harness_env.py`. Edit the canon, then run `python3 -I tools/sync-copies.py --apply`. Settings (events, off switch) live in `context/ambient.json`.
 - The marketplace is a directory source, so the installed hook runs live from this folder. Do not move, rename or delete hook scripts while the plugin is enabled.
 
+- `context/remind.md` is one short line re-sent on every user prompt once the block is in, so a long session has a pointer to the block in recent context. It only points; it does not judge whether a reply drifted. Same ownership as `ambient.md`: the user's wording.
+
 ## Tests
 From the repo root: `python3 -I tools/tests/test-ambient-lib.py`, `python3 -I tools/tests/test-vendored-copies.py`. After a text change: `python3 -I tools/regen-prompt-surface.py` (add `--allow-growth` when the user's change makes it longer).

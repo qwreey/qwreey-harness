@@ -10,6 +10,8 @@ python3 -I tools/sync-copies.py --apply 로 옮긴다. 플러그인마다 다른
                 (옆의 harness_env.py 사본; userConfig 에 소문자 키를 boolean 으로 두면 대화상자에서 끈다). 없으면 스위치 없음.
     epoch       compact 회차 이름공간(compact_epoch.py). 기본은 plugin. UserPromptSubmit 보충만 쓴다.
 - context/ambient.md: 메인 세션 글. context/subagent.md: 서브에이전트 글(없으면 ambient.md). 파일이 비면 블록이 없다.
+- context/remind.md: 상기 글(없어도 된다). 글이 이미 실린 메인 세션의 UserPromptSubmit 마다 이 글만 같은 태그로 다시 낸다:
+  세션이 길어지면 처음 실린 글이 맥락 앞쪽으로 밀리므로, 그 글을 가리키는 짧은 한 줄을 최근 맥락에 놓는다.
   글 안의 HTML 주석(<!-- ... -->)은 사람용 메모라 싣지 않는다. 글 안의 ${CLAUDE_PLUGIN_ROOT} 는 플러그인 루트 경로로 바뀐다.
 
 이벤트(hooks.json 에 등록하고 events 에도 넣어야 돈다):
@@ -22,6 +24,7 @@ python3 -I tools/sync-copies.py --apply 로 옮긴다. 플러그인마다 다른
   다시 실으므로, 요약이 풀어 쓴 사본까지 남으면 같은 규약이 두 번 실린다. 서브에이전트의 compact 뒤에는 SessionStart 가 다시
   싣지 않으므로 내지 않는다. SessionStart 가 꺼졌거나 메인 글이 비면 다시 실릴 블록이 없으니 내지 않는다.
 태그 끝에 이 세션의 nonce 속성을 달고, SessionStart, SubagentStart 에서 규칙 줄을 맡으면 블록 맨 앞에 싣는다(harness_nonce.py).
+Rust 판(crates/harness-hook/src/ambient.rs)은 주석 빼기, ${CLAUDE_PLUGIN_ROOT} 자리, 상기 글을 하지 않는다. 이 셋을 쓰는 플러그인은 이 python 판으로 등록한다.
 한계: 플러그인을 세션 중간에 끄면 이미 실린 맥락은 못 지운다. 플러그인 자신의 훅이 멈추므로 알아챌 수단이 없다.
 어떤 실패든 아무것도 내지 않고 exit 0(훅은 세션을 막지 않는다).
 """
@@ -127,7 +130,7 @@ def tag(cfg):
     return '<plugin name="%s">' % cfg["plugin"]
 
 
-def build(cfg, event, data, main_text, sub_text=None):
+def build(cfg, event, data, main_text, sub_text=None, remind_text=""):
     """주입할 JSON 문자열. 내지 않으면 ""."""
     import harness_nonce
     if event not in cfg["events"] or event == "PreCompact":
@@ -138,8 +141,13 @@ def build(cfg, event, data, main_text, sub_text=None):
     sid = data.get("session_id")
     if event == "SubagentStart" and str(data.get("agent_type") or "") in SKIP_AGENTS:
         return ""
-    if event == "UserPromptSubmit" and (data.get("agent_id") or injected(cfg, sid)):
+    if event == "UserPromptSubmit" and data.get("agent_id"):
         return ""
+    if event == "UserPromptSubmit" and injected(cfg, sid):
+        # 글은 이미 실렸다: 상기 한 줄이 있으면 그것만 최근 맥락에 다시 놓는다
+        text = remind_text
+        if not text.strip():
+            return ""
     if event in ("SessionStart", "UserPromptSubmit") and "UserPromptSubmit" in cfg["events"]:
         mark(cfg, sid)
     rule = harness_nonce.rule_for(event, data)
@@ -174,7 +182,7 @@ def main():
         out = precompact(cfg, data, main_text)
     else:
         sub = read_text("subagent.md") if event == "SubagentStart" and os.path.exists(os.path.join(CONTEXT, "subagent.md")) else None
-        out = build(cfg, event, data, main_text, sub)
+        out = build(cfg, event, data, main_text, sub, read_text("remind.md") if event == "UserPromptSubmit" else "")
     if out:
         print(out)
     return 0
