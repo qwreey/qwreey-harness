@@ -5,7 +5,7 @@ One ambient block (`context/ambient.md`) on how the main session talks to the us
 ## Rules for this plugin
 - `context/ambient.md` is the user's own wording, in Korean on purpose: the user reviews every line against how the text lands on them. Change a line only when the user asks for it or approves the proposed line; do not translate it, tidy it or shorten it unprompted. HTML comments (`<!-- ... -->`) in it are notes for people on why a line reads as it does; the hook strips them before injecting, so keep the reason for a change there, in Korean.
 - The block is about speech only. Do not cite it, or anything about the user, as a reason in commits, commands, code, docs or reports.
-- Main session only (`SessionStart`, and the `PreCompact` omit line). Subagents do not talk to the user, so there is no `SubagentStart`.
+- Main session only (`SessionStart`, the `UserPromptSubmit` catch-up for a session that enabled the plugin midway, and the `PreCompact` omit line). Subagents do not talk to the user, so there is no `SubagentStart`.
 - `hooks/ambient.py`, `hooks/compact_epoch.py` and `hooks/harness_nonce.py` are byte copies of the repo's `lib/`; `hooks/harness_env.py` is a byte copy of `home/.claude/lib/harness_env.py`. Edit the canon, then run `python3 -I tools/sync-copies.py --apply`. Settings (events, off switch) live in `context/ambient.json`.
 - The marketplace is a directory source, so the installed hook runs live from this folder. Do not move, rename or delete hook scripts while the plugin is enabled.
 

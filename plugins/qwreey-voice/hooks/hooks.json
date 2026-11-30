@@ -18,8 +18,24 @@
         "hooks": [
           {
             "type": "command",
+            "command": "python3 -I -X utf8 \"${CLAUDE_PLUGIN_ROOT}/hooks/compact_epoch.py\" qwreey-voice",
+            "timeout": 5
+          },
+          {
+            "type": "command",
             "command": "python3 -I -X utf8 \"${CLAUDE_PLUGIN_ROOT}/hooks/ambient.py\" PreCompact",
             "timeout": 5
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I -X utf8 \"${CLAUDE_PLUGIN_ROOT}/hooks/ambient.py\" UserPromptSubmit",
+            "timeout": 10
           }
         ]
       }
