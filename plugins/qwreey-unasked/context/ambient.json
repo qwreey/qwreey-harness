@@ -1,0 +1,7 @@
+{
+  "plugin": "qwreey-unasked",
+  "events": [
+    "SubagentStart"
+  ],
+  "off_switch": "HARNESS_UNASKED_AMBIENT"
+}

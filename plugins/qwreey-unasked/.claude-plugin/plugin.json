@@ -1,0 +1,30 @@
+{
+  "name": "qwreey-unasked",
+  "version": "0.1.0",
+  "description": "서브에이전트가 지시문에 없던 것을 혼자 정했다고 보고하면(정했다, I chose, 'Decided on my own' 절), 그 줄을 메인 세션에 한 번 알려 사용자의 결정이 아니라는 것을 합치기 전에 다시 보게 한다. 서브에이전트에게는 보고 끝에 혼자 정한 것을 적으라는 두 줄을 싣는다. 모델을 부르지 않고 막지 않는다, 모든 OS(python3)",
+  "author": {
+    "name": "qwreey",
+    "email": "me@qwreey.moe"
+  },
+  "license": "MIT",
+  "keywords": [
+    "subagent",
+    "decisions",
+    "handback",
+    "hooks"
+  ],
+  "userConfig": {
+    "harness_unasked_notice": {
+      "type": "boolean",
+      "title": "혼자 정한 것 알림",
+      "description": "서브에이전트 보고에 혼자 정했다는 줄이 있으면 메인 세션에 그 줄을 한 번 알린다.",
+      "default": true
+    },
+    "harness_unasked_ambient": {
+      "type": "boolean",
+      "title": "서브에이전트에 보고 꼴 싣기",
+      "description": "켜 두면 서브에이전트 시작에 '보고 끝에 혼자 정한 것을 Decided on my own 제목 아래 적으라'는 두 줄을 싣는다. 끄면 그 글만 빠지고 알림은 그대로 돈다.",
+      "default": true
+    }
+  }
+}

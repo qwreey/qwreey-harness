@@ -89,12 +89,13 @@ MANIFEST 대상 아님. 근거 실측: `.claude/scopes/home/.claude/audit/17-hoo
 | delegate-nudge | (플러그인 `qwreey-operator`, `hooks/delegate-nudge.py`, PostToolUse `*` + UserPromptSubmit) 메인(agent_id 없음)이 한 턴에 코드 쓰기 12회 또는 파일 8개, Agent 호출 없이: 백그라운드 서브에이전트 위임 고려(턴당 한 번). 끄기 `HARNESS_OPERATOR_NUDGE=off` | info |
 | | 직전 턴이 문턱을 넘었고 Agent 호출이 없었음: 이어지는 작업이면 먼저 위임 지시문(다음 UserPromptSubmit 에 한 번) | info |
 | subagent-bg-tasks | (플러그인 `qwreey-operator`, `hooks/subagent-bg-tasks.py`, SubagentStop) 끝나려는 서브에이전트가 띄운 실행 중인 작업(셸, 자식 에이전트 등. monitor 제외. `background_tasks` 는 세션 전체 목록이라 서브에이전트 트랜스크립트의 tool_result 에 id 가 나온 것만)이 있음: 작업마다 type, id, 설명 한 줄. 결과를 거두거나 TaskStop 으로 멈추라(지시문이 두라고 했으면 둠), 그다음 최종 보고를 다시 온전히. additionalContext 라 그 서브에이전트가 한 턴 더 돈다. stop_hook_active, 빈 답, 오류 답이면 통과. (세션, agent_id, 회차)마다 한 번. 끄기 `HARNESS_OPERATOR_SUBAGENT_BG=off`(harness.env 층) | warn |
+| unasked | (플러그인 `qwreey-unasked`, `hooks/unasked.py`, SubagentStop 에서 기록하고 메인의 PostToolBatch·UserPromptSubmit 으로 냄) 서브에이전트 보고에 혼자 정했다는 줄(정했다·임의로·I chose 꼴, `Decided on my own` 절의 줄): 에이전트 이름과 그 줄 인용(8줄, 한 줄 200자, 넘으면 밝힘), 사용자의 결정이 아니라는 관찰, 작고 되돌리기 쉬운 것은 두고 사용자에게 "같이 정한 것" 목록으로 알리고 기존 동작을 바꾸거나 요청에 없던 동작을 더하거나 되돌리기 어려운 것은 먼저 묻거나 빼라는 권고(사용자가 이미 승인했거나 지시문이 고르라 했거나 잘못 맞은 줄이면 건너뜀). 보고마다 한 번, 읽기·검색 에이전트와 토론자는 건너뜀. 끄기 `HARNESS_UNASKED_NOTICE=off` | warn |
 
 훅 코드 예: `plugins/qwreey-conventions/hooks/structure-reminder.py` 의 `Note`·`top_level`. 새 훅의 level 은 위 표에 행을 더해 정한다.
 
 ## Stop·SubagentStop 에서 이어 가게 하는 출력
 - `decision: "block"`, exit 2, `hookSpecificOutput.additionalContext` 는 셋 다 턴을 끝내지 않고 이어 가게 한다. additionalContext 도 막는 것과 같다.
-- SubagentStop 의 이 출력은 끝나던 서브에이전트에게 `<system-reminder>SubagentStop hook additional context: …` 로 다시 들어가 그 서브에이전트가 한 턴 더 돈다. 메인에게는 가지 않고, 메인은 그 에이전트의 마지막 답을 받는다. 메인에게 알릴 것은 SubagentStop 에서 상태에 남겼다가 메인의 UserPromptSubmit·PostToolBatch 로 낸다(`plugins/qwreey-advisor/hooks/handback_notice.py`).
+- SubagentStop 의 이 출력은 끝나던 서브에이전트에게 `<system-reminder>SubagentStop hook additional context: …` 로 다시 들어가 그 서브에이전트가 한 턴 더 돈다. 메인에게는 가지 않고, 메인은 그 에이전트의 마지막 답을 받는다. 메인에게 알릴 것은 SubagentStop 에서 상태에 남겼다가 메인의 UserPromptSubmit·PostToolBatch 로 낸다(`plugins/qwreey-advisor/hooks/handback_notice.py`, `plugins/qwreey-unasked/hooks/unasked.py`).
 - 사용자에게 보이기만 하면 될 때는 `systemMessage` 를 쓴다(턴을 늘리지 않는다).
 
 이어 가게 하는 출력을 내는 훅은 다음을 지킨다.

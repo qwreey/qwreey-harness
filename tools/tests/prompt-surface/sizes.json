@@ -9,6 +9,7 @@
   "ambient.qwreey-operator.PreCompact": 100,
   "ambient.qwreey-operator.SessionStart": 2540,
   "ambient.qwreey-operator.SubagentStart": 690,
+  "ambient.qwreey-unasked.SubagentStart": 355,
   "ambient.qwreey-voice.PreCompact": 97,
   "ambient.qwreey-voice.SessionStart": 3161,
   "ambient.qwreey-workspace.PreCompact": 101,
@@ -83,6 +84,6 @@
   "session_start": 16445,
   "session_start_hooks": 8324,
   "session_start_listings": 8121,
-  "subagent_start_hooks": 2601
+  "subagent_start_hooks": 2956
  }
 }

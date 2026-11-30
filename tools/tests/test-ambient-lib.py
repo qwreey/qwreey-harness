@@ -281,7 +281,7 @@ class Plugins(unittest.TestCase):
         return " ".join([f'"{prefix}{rel}"', *args])
 
     def test_plugins_found(self):
-        self.assertEqual({d.name for d, _ in plugin_ambients()}, {"q", "qwreey-advisor", "qwreey-operator", "qwreey-voice", "qwreey-workspace"})
+        self.assertEqual({d.name for d, _ in plugin_ambients()}, {"q", "qwreey-advisor", "qwreey-operator", "qwreey-unasked", "qwreey-voice", "qwreey-workspace"})
 
     def test_config_matches_registration(self):
         for plugin_dir, script in plugin_ambients():
@@ -289,7 +289,10 @@ class Plugins(unittest.TestCase):
                 cfg = json.loads((plugin_dir / "context" / "ambient.json").read_text(encoding="utf-8"))
                 manifest = json.loads((plugin_dir / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
                 self.assertEqual(cfg["plugin"], manifest["name"])
-                self.assertTrue((plugin_dir / "context" / "ambient.md").read_text(encoding="utf-8").strip())
+                # 메인에 싣지 않는 플러그인(SubagentStart 만)은 ambient.md 없이 subagent.md 만 든다
+                main_events = {"SessionStart", "UserPromptSubmit"} & set(cfg["events"])
+                text_file = "ambient.md" if main_events or not (plugin_dir / "context" / "subagent.md").exists() else "subagent.md"
+                self.assertTrue((plugin_dir / "context" / text_file).read_text(encoding="utf-8").strip(), f"{text_file} 이 비었다")
                 rel = "${CLAUDE_PLUGIN_ROOT}/%s" % script.relative_to(plugin_dir).as_posix()
                 cmds = self.commands(plugin_dir)
                 for ev in ("SessionStart", "SubagentStart", "UserPromptSubmit", "PreCompact"):

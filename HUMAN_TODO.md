@@ -31,3 +31,4 @@
 
 ## 새 플러그인
 - qwreey-voice 0.1.0(대화 지침): 써 보려면 `claude plugin marketplace update qwreey-harness`, `claude plugin install qwreey-voice@qwreey-harness`, 그다음 새 세션이나 `/clear`. 글은 `plugins/qwreey-voice/context/ambient.md`
+- qwreey-unasked 0.1.0(서브에이전트가 혼자 정한 것을 메인에게 짚어 줌): 써 보려면 `claude plugin marketplace update qwreey-harness`, `claude plugin install qwreey-unasked@qwreey-harness`, 그다음 `/reload-plugins`
