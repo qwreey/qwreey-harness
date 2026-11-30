@@ -128,6 +128,20 @@ class Lib(unittest.TestCase):
 
         self.assertTrue(reminded.endswith(">\nrecall the block above\n</plugin>") and "## Main" not in reminded, reminded)
 
+    def test_remind_waits_until_the_transcript_has_grown(self):
+        """상기는 글이 실린 뒤 대화 기록이 문턱(remind_after_kib)만큼 자란 다음에만 나가고, 나간 자리에서 다시 잰다."""
+        self.write_config({"plugin": "demo", "events": ["SessionStart", "UserPromptSubmit"], "remind_after_kib": 1})
+        (self.plug / "context" / "remind.md").write_text("recall the block above\n", encoding="utf-8")
+        log = self.tmp / "log.jsonl"
+        log.write_bytes(b"x" * 100)
+        at = {"prompt": "hi", "transcript_path": str(log)}
+        self.ctx("SessionStart", {"source": "startup", "transcript_path": str(log)})
+
+        self.assertIsNone(self.ctx("UserPromptSubmit", at), "grew 0 bytes")
+        log.write_bytes(b"x" * 1200)
+        self.assertIn("recall the block above", self.ctx("UserPromptSubmit", at) or "", "grew 1100 bytes, over 1 KiB")
+        self.assertIsNone(self.ctx("UserPromptSubmit", at), "measured again from the reminder")
+
     def test_subagent_text(self):
         self.assertIn("## Main", self.ctx("SubagentStart", {"agent_type": "Explore", "agent_id": "a1"}), "subagent.md 가 없으면 메인 글")
         (self.plug / "context" / "subagent.md").write_text(SUB, encoding="utf-8")
